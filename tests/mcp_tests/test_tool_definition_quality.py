@@ -110,7 +110,9 @@ async def test_tool_declares_annotations(mcp_client, name):
     ann = tools[name].annotations
     assert ann is not None, f"{name}: no annotations declared"
     assert ann.title, f"{name}: annotation title missing"
-    assert isinstance(ann.read_only_hint, bool), f"{name}: readOnlyHint not set"
+    hints = ann.model_dump(by_alias=True, exclude_none=True)
+    for key in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+        assert key in hints and type(hints[key]) is bool, f"{name}: {key} must be an explicit boolean"
     # All tools operate on the local filesystem/session, never the open world.
     assert ann.open_world_hint is False, f"{name}: openWorldHint should be False"
 
@@ -119,6 +121,7 @@ async def test_tool_declares_annotations(mcp_client, name):
 async def test_read_only_tools_marked_read_only(mcp_client, name):
     tools = await _tools_by_name(mcp_client)
     assert tools[name].annotations.read_only_hint is True
+    assert tools[name].annotations.destructive_hint is False
 
 
 @pytest.mark.parametrize("name", sorted(WRITE_TOOLS))
