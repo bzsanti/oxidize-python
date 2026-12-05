@@ -459,6 +459,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a043dc74da1e37d6afe657061213aa6f425f855399a11d3463c6ecccc4dfda1f"
 
 [[package]]
+name = "fax"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "70ed8646f3993cad0585c6669ffba6f7e5440a0bfb0a1f16600cae33ce7cf307"
+
+[[package]]
 name = "ff"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -802,9 +808,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "oxidize-pdf"
-version = "5.6.1"
+version = "5.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "569166b39b423d3b1f372710423160499736172f507ddbb3aa20742dc775fc41"
+checksum = "ead176fffef7a8b9f25bdf7f06b693b6065dc0658e8894fd6732dc321483d770"
 dependencies = [
  "aes",
  "bitflags",
@@ -816,11 +822,13 @@ dependencies = [
  "crypto-bigint",
  "der 0.7.10",
  "ecdsa",
+ "fax",
  "flate2",
  "lazy_static",
  "libc",
  "md5",
  "memchr",
+ "miniz_oxide",
  "num_cpus",
  "oxidize-webpki",
  "p256",
@@ -852,7 +860,7 @@ dependencies = [
 
 [[package]]
 name = "oxidize-python"
-version = "0.24.1"
+version = "0.25.0"
 dependencies = [
  "chrono",
  "oxidize-pdf",
