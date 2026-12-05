@@ -13,6 +13,7 @@ from oxidize_pdf.mcp.server import mcp
     annotations=ToolAnnotations(
         title="Read PDF metadata",
         read_only_hint=True,
+        destructive_hint=False,
         idempotent_hint=True,
         open_world_hint=False,
     )
