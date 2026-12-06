@@ -1,3 +1,7 @@
+# Current parity baseline — core 5.7.0, Python 0.25.0
+
+The current published binding pins core 5.7.0. See the [current source-backed inventory](PARITY_SPEC.md) for capability status and blockers. The checkpoints below are historical and do not establish current completeness.
+
 # Current core adoption — 5.5.5, 2026-10-30
 
 The exact registry pin is =5.5.5, tracked in #303. This update preserves the existing API surface and feature selection; it does not establish full upstream parity.

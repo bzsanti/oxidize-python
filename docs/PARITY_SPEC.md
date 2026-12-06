@@ -1,3 +1,41 @@
+# Current parity inventory — published core 5.7.0 (2026-12-06)
+
+**Source baseline:** core tag `v5.7.0` (`c6e2ba6358338506e8762cb3d840c2abbf18c7fb`), Python tag `v0.25.0` (`bc9c1df3bf84b9e0b2e83194f81fb7c2409a7abe`), and .NET tag `v0.24.0` (`5bffcdf52af65634fb6bb0ab1262734bccfa29a1`). Both published bridges pin `oxidize-pdf =5.7.0`. The rest of this file retains historical checkpoints; their statuses are not current acceptance evidence. [Core #710](https://github.com/bzsanti/oxidizePdf/issues/710), [Python #244](https://github.com/bzsanti/oxidize-python/issues/244), and [.NET #81](https://github.com/bzsanti/oxidize-pdf-dotnet/issues/81) remain open.
+
+The published core has 43 root modules with the four core features common to both bridges and 44 when optional `performance` is enabled. A reproducible Rustdoc JSON extraction with `rustc 1.94.0-nightly (7b5cde737 2025-12-27)` found 3,324 canonical paths and 9,460 paths, public methods, and named public fields in the shared core feature configuration. The [compressed source-symbol index](evidence/issue-710-core-570/public-surface.json.gz) preserves names, input/output types and source spans. Canonical paths can name private modules re-exported publicly; this index is a source census, not a binding coverage percentage or proof of behavior. The exact command and feature set are in [the inventory README](evidence/issue-710-core-570/README.md).
+
+| Public core families (all root modules) | Python 0.25.0 | .NET 0.24.0 | Acceptance state / next check |
+| --- | --- | --- | --- |
+| Creation and presentation: `document`, `page`, `writer`, `graphics`, `fonts`, `layout`, `geometry`, `coordinate_system`, `templates`, `charts`, `advanced_tables`, `page_tables`, `page_lists`, `page_labels`, `page_transitions`, `viewer_preferences`, `metadata` | Partial | Partial | Reconcile every public constructor, option, result and error; .NET generation is broader than Python. |
+| Parsing and content: `parser`, `text`, `objects`, `pdf_objects`, `page_tree`, `compression` | Partial | Partial | The new bounded JBIG2 decoder is absent from both bridges; text extraction options added since 5.5.6 are present in both. |
+| Operations and execution: `operations`, `batch`, `recovery`, `streaming`, `memory`, `pipeline`, optional `performance` | Partial | Partial | Batch/streaming support exists with explicit limitations. Audit remaining members and budgets, not only exported names. |
+| Security and validation: `encryption`, `signatures`, `verification`, `pdfa` | Partial | Partial | Audit signing, redaction, validation and error semantics. Recipient encryption is not a supported capability in published core 5.7.0; do not score it as a bridge gap. |
+| Interactive documents: `forms`, `page_forms`, `actions`, `annotations` | Partial | Partial | Recheck current form and annotation acceptance; historical issue text is not proof of a current defect. |
+| Semantic and analysis: `structure`, `semantic`, `ai`, `dashboard` | Partial | Partial | OCR provider and optional/experimental API coverage need explicit feature and dependency decisions. |
+| Shared contracts: `error`, `pdf_version` | Partial | Partial | Check typed errors, version semantics and boundary behavior per consumer API. |
+
+## Feature gates in the published core
+
+| Core feature | Python | .NET | Classification / action |
+| --- | --- | --- | --- |
+| `compression`, `signatures`, `semantic`, `language-detection` | Enabled | Enabled | Audit each enabled API contract. |
+| `unstable-spi` | Enabled by Python default | Disabled | Experimental library API; reconcile .NET separately without treating it as stable. |
+| `tiktoken`, `performance`, `rayon` | Disabled | Enabled by native defaults | .NET has optional token and parallel-generation surfaces; Python equivalents remain to audit. |
+| `external-images` | Disabled | Disabled | Core default is overridden in both packages; review the functional image-processing gap. |
+| `ocr-tesseract`, `ocr-full` | Disabled | Disabled | `ocr-full` implies Tesseract in 5.7.0. The external Tesseract executable conflicts with the no-C/C++ dependency policy; a compatible provider path is required for full parity. |
+| `default` | Disabled | Disabled | Both manifests set `default-features = false`; the core default does not apply. |
+| `verbose-debug`, `real-pdf-tests`, `multilingual-fixtures`, `internal-testing`, `token-bench` | Disabled | Disabled | Diagnostic/test/benchmark gates; not standalone production binding capabilities. |
+
+## New public surface since core 5.5.6
+
+The same Rustdoc feature configuration exposes **43 added canonical paths and no removed paths**. These paths include variants and modules, not 43 independent features. Three `TextExtractor` controls (`visual_line_order`, `incomplete_tounicode_encoding_fallback`, annotation appearances) and the `RecoveryLocation::AnnotationAppearance` result are already wired in both bridges. `PdfDocument::with_parse_scope` adds a scoped parser operation and needs a behavioral equivalence check in the adapters; a generic Rust closure is not a direct language-neutral API.
+
+The material missing capability is `parser::filter_impls::jbig2::{decode_file, decode_embedded}`. Core exposes `DecodeLimits` with seven cumulative budgets, typed `DecodeError`/`LimitKind`, and owned `DecodedDocument` pages with native bilevel or palette/color samples, coverage and resolution. Neither bridge has a public JBIG2 decode API. The first implementation increment will preserve those inputs, outputs and error categories, verify an independent fixture and negative controls, and keep the checked subset/unsupported cases explicit. This is separate from the existing PDF page extraction path.
+
+No family above is marked complete from a symbol count. Each `Partial` row remains a finite audit queue for member-level options, results, errors and behavior; the bridge-specific parity contracts remain partial until their entries and tests are reconciled. A green suite or a matching core pin does not close #710.
+
+---
+
 # Bridge Parity Spec — Python + .NET
 
 **Reconciled:** 2026-10-15, Python issue [#266](https://github.com/bzsanti/oxidize-python/issues/266).
