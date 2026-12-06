@@ -1851,14 +1851,6 @@
         "error_code",
         "error_details"
       ]
-    },
-    "python/oxidize_pdf/jbig2_errors.py": {
-      "Jbig2ErrorDetails": [
-        "detail",
-        "resource",
-        "limit",
-        "extension"
-      ]
     }
   },
   "signature_errors": {
