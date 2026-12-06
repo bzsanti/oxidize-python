@@ -2,6 +2,17 @@
 
 The current published binding pins core 5.7.0. See the [current source-backed inventory](PARITY_SPEC.md) for capability status and blockers. The checkpoints below are historical and do not establish current completeness.
 
+## #710 first Python increment: bounded JBIG2 decoder
+
+| Requirement / source | Current evidence | Remaining gate |
+| --- | --- | --- |
+| Standalone and embedded decode, page order, native pixels | Candidate code and independent byte-level fixtures; 16 focused Python cases pass | Full regression and platform CI |
+| Seven cumulative budgets and typed native errors | Exact fields, negative/overflow controls and 15 parity-gate mutation cases pass | Review and CI on exact commit |
+| Colour precision and ownership | 8/16/32-bit palette, transparent coverage and snapshot controls pass | Review and CI on exact commit |
+| Public typing and limits | Strict mypy consumer and [API contract](JBIG2_DECODING.md) pass | Integration into develop |
+
+This increment does not close #244 or core #710. .NET exposure and other public core capabilities remain pending. The checked decoder retains its documented unsupported JBIG2 cases and uses no C/C++ generator in this bridge.
+
 # Current core adoption — 5.5.5, 2026-10-30
 
 The exact registry pin is =5.5.5, tracked in #303. This update preserves the existing API surface and feature selection; it does not establish full upstream parity.

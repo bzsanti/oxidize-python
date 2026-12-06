@@ -1066,3 +1066,19 @@ from oxidize_pdf._oxidize_pdf import (
     IncrementalHighlightEditor as IncrementalHighlightEditor,
 )
 __all__ += ['TextNoteId', 'HighlightId', 'HighlightQuad', 'HighlightColor', 'HighlightOpacity', 'TextNote', 'Highlight', 'TextNoteMutation', 'HighlightMutation', 'TextNoteUpdate', 'IncrementalTextNoteEditor', 'HighlightUpdate', 'IncrementalHighlightEditor']
+
+from oxidize_pdf._oxidize_pdf import (
+    Jbig2DecodeLimits as Jbig2DecodeLimits,
+    Jbig2PaletteColor as Jbig2PaletteColor,
+    Jbig2Page as Jbig2Page,
+    Jbig2Document as Jbig2Document,
+    decode_jbig2_file as decode_jbig2_file,
+    decode_jbig2_embedded as decode_jbig2_embedded,
+)
+from oxidize_pdf.jbig2_errors import (
+    Jbig2DecodeError as Jbig2DecodeError,
+    Jbig2InvalidDataError as Jbig2InvalidDataError,
+    Jbig2ResourceLimitError as Jbig2ResourceLimitError,
+    Jbig2AllocationError as Jbig2AllocationError,
+    Jbig2UnsupportedExtensionError as Jbig2UnsupportedExtensionError,
+)

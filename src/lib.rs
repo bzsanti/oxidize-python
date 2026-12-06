@@ -20,6 +20,7 @@ mod graphics;
 mod graphics_advanced;
 mod graphics_extraction;
 mod image;
+mod jbig2;
 mod json_util;
 mod layout;
 mod list;
@@ -77,6 +78,7 @@ fn _oxidize_pdf(m: &Bound<'_, PyModule>) -> PyResult<()> {
     operations::register(m)?;
     security::register(m)?;
     image::register(m)?;
+    jbig2::register(m)?;
     table::register(m)?;
     list::register(m)?;
     annotations::register(m)?;

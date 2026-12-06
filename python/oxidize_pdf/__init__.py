@@ -1291,3 +1291,19 @@ from oxidize_pdf._oxidize_pdf import (
     IncrementalHighlightEditor,
 )
 __all__ += ['TextNoteId', 'HighlightId', 'HighlightQuad', 'HighlightColor', 'HighlightOpacity', 'TextNote', 'Highlight', 'TextNoteMutation', 'HighlightMutation', 'TextNoteUpdate', 'IncrementalTextNoteEditor', 'HighlightUpdate', 'IncrementalHighlightEditor']
+
+# Bounded JBIG2 decode from core 5.7.0.
+from oxidize_pdf._oxidize_pdf import (
+    Jbig2DecodeLimits, Jbig2PaletteColor, Jbig2Page, Jbig2Document,
+    decode_jbig2_file, decode_jbig2_embedded,
+)
+from oxidize_pdf.jbig2_errors import (
+    Jbig2DecodeError, Jbig2InvalidDataError, Jbig2ResourceLimitError,
+    Jbig2AllocationError, Jbig2UnsupportedExtensionError,
+)
+__all__ += [
+    "Jbig2DecodeLimits", "Jbig2PaletteColor", "Jbig2Page", "Jbig2Document",
+    "decode_jbig2_file", "decode_jbig2_embedded", "Jbig2DecodeError",
+    "Jbig2InvalidDataError", "Jbig2ResourceLimitError", "Jbig2AllocationError",
+    "Jbig2UnsupportedExtensionError",
+]
