@@ -960,6 +960,24 @@
     "IncrementalHighlightEditor.apply": [
       "self",
       "mutations"
+    ],
+    "Jbig2DecodeLimits": [
+      "max_input_bytes",
+      "max_allocation_bytes",
+      "max_output_bytes",
+      "max_work",
+      "max_segments",
+      "max_references",
+      "max_pages"
+    ],
+    "decode_jbig2_file": [
+      "data",
+      "limits"
+    ],
+    "decode_jbig2_embedded": [
+      "data",
+      "globals",
+      "limits"
     ]
   },
   "properties": {
@@ -1480,6 +1498,35 @@
     "HighlightUpdate": [
       "pdf_bytes",
       "highlights"
+    ],
+    "Jbig2DecodeLimits": [
+      "max_input_bytes",
+      "max_allocation_bytes",
+      "max_output_bytes",
+      "max_work",
+      "max_segments",
+      "max_references",
+      "max_pages"
+    ],
+    "Jbig2PaletteColor": [
+      "color_space",
+      "sample_bits",
+      "samples"
+    ],
+    "Jbig2Page": [
+      "number",
+      "width",
+      "height",
+      "x_resolution",
+      "y_resolution",
+      "pixels_kind",
+      "bilevel_data",
+      "palette",
+      "indices",
+      "coverage"
+    ],
+    "Jbig2Document": [
+      "pages"
     ]
   },
   "required_tests": [
@@ -1739,6 +1786,17 @@
       "test_unsupported_annotation_identity_rejected",
       "test_encrypted_and_malformed_input_rejected",
       "test_external_objects_unicode_metadata_and_content_preserved"
+    ],
+    "tests/test_jbig2_parity.py": [
+      "test_standalone_pages_are_owned_ordered_and_bilevel",
+      "test_embedded_color_preserves_transparency_and_native_indices",
+      "test_cumulative_limits_preserve_error_fields",
+      "test_invalid_file_header_is_typed_and_does_not_fall_back",
+      "test_budget_rejects_negative_or_out_of_range_python_values",
+      "test_palette_sample_precision_and_coverage",
+      "test_missing_palette_reference_rejects_input",
+      "test_necessary_extension_keeps_original_code",
+      "test_reference_count_budget_is_cumulative_and_typed"
     ]
   },
   "typed_dicts": {
@@ -1861,6 +1919,51 @@
       "offset": "int",
       "length": "int",
       "document_size": "int"
+    }
+  },
+  "jbig2_errors": {
+    "module": "python/oxidize_pdf/jbig2_errors.py",
+    "classes": {
+      "Jbig2DecodeError": [
+        "PdfError"
+      ],
+      "Jbig2InvalidDataError": [
+        "Jbig2DecodeError",
+        "ValueError"
+      ],
+      "Jbig2ResourceLimitError": [
+        "Jbig2DecodeError",
+        "ValueError"
+      ],
+      "Jbig2AllocationError": [
+        "Jbig2DecodeError",
+        "MemoryError"
+      ],
+      "Jbig2UnsupportedExtensionError": [
+        "Jbig2DecodeError",
+        "ValueError"
+      ]
+    },
+    "codes": [
+      "invalid_data",
+      "resource_limit",
+      "allocation_failed",
+      "unknown_necessary_extension"
+    ],
+    "limit_kinds": [
+      "input",
+      "allocation",
+      "output",
+      "work",
+      "segments",
+      "references",
+      "pages"
+    ],
+    "fields": {
+      "detail": "str",
+      "resource": "Jbig2LimitKind",
+      "limit": "int",
+      "extension": "int"
     }
   }
 }

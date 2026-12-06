@@ -81,7 +81,7 @@ def inventory(package: ModuleType, native: ModuleType, stub_root: Path) -> tuple
             elif getattr(package, name) is not getattr(native, alias.name):
                 errors.append(f"Public alias points to a different object: {name}")
         # Python-defined exceptions, unions and TypedDicts have typed .py sources.
-        elif node.module not in ("oxidize_pdf.signature_errors", "oxidize_pdf.parse_events"):
+        elif node.module not in ("oxidize_pdf.signature_errors", "oxidize_pdf.parse_events", "oxidize_pdf.jbig2_errors"):
             errors.append(f"Unreviewed Python export source: {name}: {node.module}")
     for name in sorted(n for n in vars(native) if not n.startswith("_") or n == "__version__"):
         obj = getattr(native, name)

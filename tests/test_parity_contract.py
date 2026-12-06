@@ -49,3 +49,10 @@ def test_signature_error_contract():
         cls = getattr(pdf, name)
         assert [base.__name__ for base in cls.__bases__] == bases
         assert issubclass(cls, pdf.PdfError)
+
+
+def test_jbig2_error_details_are_optional_at_runtime():
+    schema = CONTRACT["jbig2_errors"]
+    from oxidize_pdf.jbig2_errors import Jbig2ErrorDetails
+    assert Jbig2ErrorDetails.__required_keys__ == frozenset()
+    assert Jbig2ErrorDetails.__optional_keys__ == set(schema["fields"])
