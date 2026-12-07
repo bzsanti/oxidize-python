@@ -2,6 +2,10 @@
 
 The current published binding pins core 5.7.0. See the [current source-backed inventory](PARITY_SPEC.md) for capability status and blockers. The checkpoints below are historical and do not establish current completeness.
 
+## #710 second Python increment: built-in token counters
+
+Source changes on this branch expose `word_proxy` and `cl100k_base` through `count_tokens` and `PdfReader.rag_chunks_with_builtin_counter`. The selected core counter controls both split budgets and chunk estimates. The shared ordinary-text oracle, feature-disabled build and [API contract](TOKEN_COUNTING.md) cover this increment; full parity and package publication remain pending.
+
 ## #710 first Python increment: bounded JBIG2 decoder
 
 | Requirement / source | Current evidence | Remaining gate |

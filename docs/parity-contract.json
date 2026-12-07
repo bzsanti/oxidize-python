@@ -979,6 +979,18 @@
       "data",
       "globals",
       "limits"
+    ],
+    "count_tokens": [
+      "text",
+      "kind"
+    ],
+    "token_counter_available": [
+      "kind"
+    ],
+    "PdfReader.rag_chunks_with_builtin_counter": [
+      "self",
+      "config",
+      "kind"
     ]
   },
   "properties": {
@@ -1529,6 +1541,12 @@
     ],
     "Jbig2Document": [
       "pages"
+    ],
+    "TokenCountResult": [
+      "count",
+      "kind",
+      "counter_name",
+      "is_exact"
     ]
   },
   "required_tests": [
@@ -1803,6 +1821,12 @@
       "test_python_result_budget_catches_list_amplification",
       "test_python_result_lists_remain_independent_snapshots",
       "test_palette_materialization_boundary_and_inline_samples"
+    ],
+    "tests/test_token_counter.py": [
+      "test_counter_oracle",
+      "test_word_proxy_and_metadata",
+      "test_invalid_kind_and_input_budget",
+      "test_reader_uses_selected_counter"
     ]
   },
   "typed_dicts": {

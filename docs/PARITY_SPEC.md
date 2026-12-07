@@ -20,7 +20,8 @@ The published core has 43 root modules with the four core features common to bot
 | --- | --- | --- | --- |
 | `compression`, `signatures`, `semantic`, `language-detection` | Enabled | Enabled | Audit each enabled API contract. |
 | `unstable-spi` | Enabled by Python default | Disabled | Experimental library API; reconcile .NET separately without treating it as stable. |
-| `tiktoken`, `performance`, `rayon` | Disabled | Enabled by native defaults | .NET has optional token and parallel-generation surfaces; Python equivalents remain to audit. |
+| `tiktoken` | Enabled by Python default in this branch | Enabled by native defaults | Python exposes ordinary-text `cl100k_base` counting and selected-counter document chunking; semantic chunking and remaining pipeline members still require audit. |
+| `performance`, `rayon` | Disabled | Enabled by native defaults | Parallel-generation surfaces remain to audit. |
 | `external-images` | Disabled | Disabled | Core default is overridden in both packages; review the functional image-processing gap. |
 | `ocr-tesseract`, `ocr-full` | Disabled | Disabled | `ocr-full` implies Tesseract in 5.7.0. The external Tesseract executable conflicts with the no-C/C++ dependency policy; a compatible provider path is required for full parity. |
 | `default` | Disabled | Disabled | Both manifests set `default-features = false`; the core default does not apply. |
@@ -31,6 +32,8 @@ The published core has 43 root modules with the four core features common to bot
 The same Rustdoc feature configuration exposes **43 added canonical paths and no removed paths**. These paths include variants and modules, not 43 independent features. Three `TextExtractor` controls (`visual_line_order`, `incomplete_tounicode_encoding_fallback`, annotation appearances) and the `RecoveryLocation::AnnotationAppearance` result are already wired in both bridges. `PdfDocument::with_parse_scope` adds a scoped parser operation and needs a behavioral equivalence check in the adapters; a generic Rust closure is not a direct language-neutral API.
 
 The material missing capability is `parser::filter_impls::jbig2::{decode_file, decode_embedded}`. Core exposes `DecodeLimits` with seven cumulative budgets, typed `DecodeError`/`LimitKind`, and owned `DecodedDocument` pages with native bilevel or palette/color samples, coverage and resolution. Python develop now exposes both calls, all seven core budgets, the native page/palette result and typed error categories; [contract and limits](JBIG2_DECODING.md). .NET remains absent. PR #326 integrated the source into develop; package publication remains separate. This is separate from the existing PDF page extraction path.
+
+Python source on this branch adds built-in word proxy and `cl100k_base` token counting, with an explicit feature-disabled error. It uses the same core counter for document chunk budgets and estimates; the Python callback API remains available. This is a source increment, not a package-release claim.
 
 No family above is marked complete from a symbol count. Each `Partial` row remains a finite audit queue for member-level options, results, errors and behavior; the bridge-specific parity contracts remain partial until their entries and tests are reconciled. A green suite or a matching core pin does not close #710.
 

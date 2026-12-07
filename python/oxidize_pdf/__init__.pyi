@@ -1082,3 +1082,10 @@ from oxidize_pdf.jbig2_errors import (
     Jbig2AllocationError as Jbig2AllocationError,
     Jbig2UnsupportedExtensionError as Jbig2UnsupportedExtensionError,
 )
+
+from oxidize_pdf._oxidize_pdf import (
+    TokenCountResult as TokenCountResult,
+    count_tokens as count_tokens,
+    token_counter_available as token_counter_available,
+)
+__all__ += ["TokenCountResult", "count_tokens", "token_counter_available"]

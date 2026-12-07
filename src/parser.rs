@@ -18,6 +18,7 @@ use crate::ai_pipeline::{
 use crate::content_parser::PyContentOperation;
 use crate::errors;
 use crate::rag_analysis::{CallbackCounter, PyElementGraph};
+use crate::token_counter::BuiltinCounter;
 #[cfg(feature = "unstable-spi")]
 use crate::experimental_spi::PyAnalysisPipeline;
 use crate::text_extraction::{
@@ -930,6 +931,26 @@ impl PyPdfReader {
             return Err(error);
         }
         let chunks = result.map_err(parse_err_to_py)?;
+        Ok(chunks
+            .into_iter()
+            .map(|inner| PyRagChunk { inner })
+            .collect())
+    }
+
+    /// Chunk using a built-in core counter for both split budgets and estimates.
+    #[pyo3(signature=(config, kind="word_proxy"))]
+    fn rag_chunks_with_builtin_counter(
+        &mut self,
+        py: Python<'_>,
+        config: &PyHybridChunkConfig,
+        kind: &str,
+    ) -> PyResult<Vec<PyRagChunk>> {
+        let counter = BuiltinCounter::parse(kind)?.resolve()?;
+        self.ensure_document()?;
+        let config = config.inner.clone();
+        let chunks = py
+            .detach(|| with_document_mut!(self, doc => doc.rag_chunks_with_counter(config, counter)))
+            .map_err(parse_err_to_py)?;
         Ok(chunks
             .into_iter()
             .map(|inner| PyRagChunk { inner })
