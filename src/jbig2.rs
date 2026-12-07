@@ -3,21 +3,27 @@ use oxidize_pdf::parser::filter_impls::jbig2::{
     self, ColorSpace, ComponentSamples, DecodeError, DecodeLimits, DecodedDocument, DecodedPage,
     LimitKind, PagePixels, PaletteColor,
 };
+use pyo3::exceptions::PyMemoryError;
 use pyo3::prelude::*;
-use pyo3::types::PyBytes;
+use pyo3::types::{PyBytes, PyList};
+
+const DEFAULT_PYTHON_RESULT_BYTES: u64 = 256 * 1024 * 1024;
 
 #[pyclass(name = "Jbig2DecodeLimits", frozen, from_py_object)]
 #[derive(Clone, Copy)]
 pub struct PyJbig2DecodeLimits {
     inner: DecodeLimits,
+    max_python_result_bytes: u64,
 }
 
 #[pymethods]
 impl PyJbig2DecodeLimits {
     #[new]
+    #[allow(clippy::too_many_arguments)] // Mirrors the explicit Python limit keywords.
     #[pyo3(signature = (
         max_input_bytes=None, max_allocation_bytes=None, max_output_bytes=None,
-        max_work=None, max_segments=None, max_references=None, max_pages=None
+        max_work=None, max_segments=None, max_references=None, max_pages=None,
+        max_python_result_bytes=None
     ))]
     fn new(
         max_input_bytes: Option<u64>,
@@ -27,9 +33,11 @@ impl PyJbig2DecodeLimits {
         max_segments: Option<u64>,
         max_references: Option<u64>,
         max_pages: Option<u64>,
+        max_python_result_bytes: Option<u64>,
     ) -> Self {
         let defaults = DecodeLimits::default();
         Self {
+            max_python_result_bytes: max_python_result_bytes.unwrap_or(DEFAULT_PYTHON_RESULT_BYTES),
             inner: DecodeLimits {
                 max_input_bytes: max_input_bytes.unwrap_or(defaults.max_input_bytes),
                 max_allocation_bytes: max_allocation_bytes.unwrap_or(defaults.max_allocation_bytes),
@@ -70,6 +78,10 @@ impl PyJbig2DecodeLimits {
     fn max_pages(&self) -> u64 {
         self.inner.max_pages
     }
+    #[getter]
+    fn max_python_result_bytes(&self) -> u64 {
+        self.max_python_result_bytes
+    }
 }
 
 #[pyclass(name = "Jbig2PaletteColor", frozen, from_py_object)]
@@ -79,8 +91,15 @@ pub struct PyJbig2PaletteColor {
     pub color_space: &'static str,
     #[pyo3(get)]
     pub sample_bits: u8,
-    #[pyo3(get)]
-    pub samples: Vec<u32>,
+    samples: [u32; 3],
+}
+
+#[pymethods]
+impl PyJbig2PaletteColor {
+    #[getter]
+    fn samples(&self) -> Vec<u32> {
+        self.samples.to_vec()
+    }
 }
 
 impl From<PaletteColor> for PyJbig2PaletteColor {
@@ -91,9 +110,9 @@ impl From<PaletteColor> for PyJbig2PaletteColor {
             ColorSpace::AdobeRgb => "adobe_rgb",
         };
         let (sample_bits, samples) = match value.samples {
-            ComponentSamples::U8(v) => (8, v.map(u32::from).to_vec()),
-            ComponentSamples::U16(v) => (16, v.map(u32::from).to_vec()),
-            ComponentSamples::U32(v) => (32, v.to_vec()),
+            ComponentSamples::U8(v) => (8, v.map(u32::from)),
+            ComponentSamples::U16(v) => (16, v.map(u32::from)),
+            ComponentSamples::U32(v) => (32, v),
         };
         Self {
             color_space,
@@ -119,26 +138,21 @@ pub struct PyJbig2Page {
     #[pyo3(get)]
     pixels_kind: &'static str,
     bilevel_data: Option<Vec<u8>>,
-    palette: Option<Vec<PyJbig2PaletteColor>>,
+    palette: Option<Vec<PaletteColor>>,
     indices: Option<Vec<u32>>,
     coverage: Option<Vec<bool>>,
+    max_python_result_bytes: u64,
 }
 
-impl From<DecodedPage> for PyJbig2Page {
-    fn from(page: DecodedPage) -> Self {
+impl PyJbig2Page {
+    fn from_decoded(page: DecodedPage, max_python_result_bytes: u64) -> Self {
         let (pixels_kind, bilevel_data, palette, indices, coverage) = match page.pixels {
             PagePixels::Bilevel { data } => ("bilevel", Some(data), None, None, None),
             PagePixels::Color {
                 palette,
                 indices,
                 coverage,
-            } => (
-                "color",
-                None,
-                Some(palette.into_iter().map(Into::into).collect()),
-                Some(indices),
-                Some(coverage),
-            ),
+            } => ("color", None, Some(palette), Some(indices), Some(coverage)),
         };
         Self {
             number: page.number,
@@ -151,51 +165,94 @@ impl From<DecodedPage> for PyJbig2Page {
             palette,
             indices,
             coverage,
+            max_python_result_bytes,
         }
+    }
+
+    fn check_materialization(&self, items: usize, bytes_per_item: u64) -> PyResult<()> {
+        let estimated_bytes = u64::try_from(items)
+            .ok()
+            .and_then(|items| items.checked_mul(bytes_per_item))
+            .ok_or_else(|| PyMemoryError::new_err("JBIG2 Python result size overflow"))?;
+        if estimated_bytes > self.max_python_result_bytes {
+            return Err(PyMemoryError::new_err(format!(
+                "JBIG2 Python result exceeds max_python_result_bytes ({})",
+                self.max_python_result_bytes
+            )));
+        }
+        Ok(())
     }
 }
 
 #[pymethods]
 impl PyJbig2Page {
     #[getter]
-    fn bilevel_data<'py>(&self, py: Python<'py>) -> Option<Bound<'py, PyBytes>> {
+    fn bilevel_data<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyBytes>>> {
         self.bilevel_data
             .as_ref()
-            .map(|data| PyBytes::new(py, data))
+            .map(|data| {
+                self.check_materialization(data.len(), 1)?;
+                Ok(PyBytes::new(py, data))
+            })
+            .transpose()
     }
     #[getter]
-    fn palette(&self) -> Option<Vec<PyJbig2PaletteColor>> {
-        self.palette.clone()
+    fn palette(&self) -> PyResult<Option<Vec<PyJbig2PaletteColor>>> {
+        self.palette
+            .as_ref()
+            .map(|colors| {
+                self.check_materialization(colors.len(), 512)?;
+                Ok(colors.iter().cloned().map(Into::into).collect())
+            })
+            .transpose()
     }
     #[getter]
-    fn indices(&self) -> Option<Vec<u32>> {
-        self.indices.clone()
+    fn indices<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyList>>> {
+        self.indices
+            .as_ref()
+            .map(|values| {
+                self.check_materialization(values.len(), 48)?;
+                PyList::new(py, values.iter().copied())
+            })
+            .transpose()
     }
     #[getter]
-    fn coverage(&self) -> Option<Vec<bool>> {
-        self.coverage.clone()
+    fn coverage<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyList>>> {
+        self.coverage
+            .as_ref()
+            .map(|values| {
+                self.check_materialization(values.len(), 16)?;
+                PyList::new(py, values.iter().copied())
+            })
+            .transpose()
     }
 }
 
-#[pyclass(name = "Jbig2Document", frozen, from_py_object)]
-#[derive(Clone)]
+#[pyclass(name = "Jbig2Document", frozen)]
 pub struct PyJbig2Document {
-    pages: Vec<PyJbig2Page>,
+    pages: Vec<Py<PyJbig2Page>>,
 }
 
 #[pymethods]
 impl PyJbig2Document {
     #[getter]
-    fn pages(&self) -> Vec<PyJbig2Page> {
-        self.pages.clone()
+    fn pages(&self, py: Python<'_>) -> Vec<Py<PyJbig2Page>> {
+        self.pages.iter().map(|page| page.clone_ref(py)).collect()
     }
 }
 
-impl From<DecodedDocument> for PyJbig2Document {
-    fn from(value: DecodedDocument) -> Self {
-        Self {
-            pages: value.pages.into_iter().map(Into::into).collect(),
-        }
+impl PyJbig2Document {
+    fn from_decoded(
+        py: Python<'_>,
+        value: DecodedDocument,
+        max_python_result_bytes: u64,
+    ) -> PyResult<Self> {
+        let pages = value
+            .pages
+            .into_iter()
+            .map(|page| Py::new(py, PyJbig2Page::from_decoded(page, max_python_result_bytes)))
+            .collect::<PyResult<Vec<_>>>()?;
+        Ok(Self { pages })
     }
 }
 
@@ -252,10 +309,16 @@ fn decode_jbig2_file(
     data: &Bound<'_, PyBytes>,
     limits: Option<PyRef<'_, PyJbig2DecodeLimits>>,
 ) -> PyResult<PyJbig2Document> {
+    let max_python_result_bytes = limits
+        .as_ref()
+        .map(|v| v.max_python_result_bytes)
+        .unwrap_or(DEFAULT_PYTHON_RESULT_BYTES);
     let limits = limits.as_ref().map(|v| v.inner).unwrap_or_default();
-    jbig2::decode_file(data.as_bytes(), limits)
-        .map(Into::into)
-        .map_err(|error| to_py_error(py, error))
+    let bytes = data.as_bytes();
+    let decoded = py
+        .detach(|| jbig2::decode_file(bytes, limits))
+        .map_err(|error| to_py_error(py, error))?;
+    PyJbig2Document::from_decoded(py, decoded, max_python_result_bytes)
 }
 
 /// Decode JBIG2 page segments and optional globals with explicit limits.
@@ -268,10 +331,16 @@ fn decode_jbig2_embedded(
     limits: Option<PyRef<'_, PyJbig2DecodeLimits>>,
 ) -> PyResult<PyJbig2Document> {
     let globals = globals.map(|v| v.as_bytes()).unwrap_or_default();
+    let max_python_result_bytes = limits
+        .as_ref()
+        .map(|v| v.max_python_result_bytes)
+        .unwrap_or(DEFAULT_PYTHON_RESULT_BYTES);
     let limits = limits.as_ref().map(|v| v.inner).unwrap_or_default();
-    jbig2::decode_embedded(data.as_bytes(), globals, limits)
-        .map(Into::into)
-        .map_err(|error| to_py_error(py, error))
+    let bytes = data.as_bytes();
+    let decoded = py
+        .detach(|| jbig2::decode_embedded(bytes, globals, limits))
+        .map_err(|error| to_py_error(py, error))?;
+    PyJbig2Document::from_decoded(py, decoded, max_python_result_bytes)
 }
 
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -296,21 +365,21 @@ mod tests {
                 ComponentSamples::U8([0, 127, 255]),
                 "rgb",
                 8,
-                vec![0, 127, 255],
+                [0, 127, 255],
             ),
             (
                 ColorSpace::Srgb,
                 ComponentSamples::U16([0, 32768, 65535]),
                 "srgb",
                 16,
-                vec![0, 32768, 65535],
+                [0, 32768, 65535],
             ),
             (
                 ColorSpace::AdobeRgb,
                 ComponentSamples::U32([0, 0x8000_0000, u32::MAX]),
                 "adobe_rgb",
                 32,
-                vec![0, 0x8000_0000, u32::MAX],
+                [0, 0x8000_0000, u32::MAX],
             ),
         ];
         for (color_space, samples, space, bits, values) in cases {
@@ -341,13 +410,13 @@ mod tests {
                 coverage: vec![true, false],
             },
         };
-        let page = PyJbig2Page::from(decoded);
+        let page = PyJbig2Page::from_decoded(decoded, DEFAULT_PYTHON_RESULT_BYTES);
         assert_eq!((page.number, page.width, page.height), (7, 2, 1));
         assert_eq!((page.x_resolution, page.y_resolution), (2835, 2835));
         assert_eq!(page.pixels_kind, "color");
         assert_eq!(
             page.palette.unwrap()[0].samples,
-            vec![0x1234, 0x5678, 0x9abc]
+            ComponentSamples::U16([0x1234, 0x5678, 0x9abc])
         );
         assert_eq!(page.indices.unwrap(), vec![0, 0]);
         assert_eq!(page.coverage.unwrap(), vec![true, false]);

@@ -6,10 +6,10 @@ The current published binding pins core 5.7.0. See the [current source-backed in
 
 | Requirement / source | Current evidence | Remaining gate |
 | --- | --- | --- |
-| Standalone and embedded decode, page order, native pixels | Candidate code and independent byte-level fixtures; 16 focused Python cases pass | Full regression and platform CI |
-| Seven cumulative budgets and typed native errors | Exact fields, negative/overflow controls and 15 parity-gate mutation cases pass | Review and CI on exact commit |
-| Colour precision and ownership | 8/16/32-bit palette, transparent coverage and snapshot controls pass | Review and CI on exact commit |
-| Public typing and limits | Strict mypy consumer and [API contract](JBIG2_DECODING.md) pass | Integration into develop |
+| Standalone and embedded decode, page order, native pixels | PR #326 integrated into develop; independent byte-level fixtures and platform CI passed | Package publication separate |
+| Seven cumulative core budgets and typed native errors | Exact fields, negative/overflow controls and parity-gate mutation cases passed | QR follow-up verifies Python result guard |
+| Colour precision and ownership | 8/16/32-bit palette and transparency verified; QR follow-up adds `srgb`/`adobe_rgb` and bounded snapshots | QR follow-up CI |
+| Public typing and limits | Strict mypy consumer and [API contract](JBIG2_DECODING.md) passed | QR follow-up CI |
 
 This increment does not close #244 or core #710. .NET exposure and other public core capabilities remain pending. The checked decoder retains its documented unsupported JBIG2 cases and uses no C/C++ generator in this bridge.
 

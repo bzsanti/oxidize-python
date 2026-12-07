@@ -5862,6 +5862,7 @@ class Jbig2DecodeLimits:
         max_segments: int | None = None,
         max_references: int | None = None,
         max_pages: int | None = None,
+        max_python_result_bytes: int | None = None,
     ) -> None: ...
     @property
     def max_input_bytes(self) -> int: ...
@@ -5877,6 +5878,8 @@ class Jbig2DecodeLimits:
     def max_references(self) -> int: ...
     @property
     def max_pages(self) -> int: ...
+    @property
+    def max_python_result_bytes(self) -> int: ...
 
 class Jbig2PaletteColor:
     @property
