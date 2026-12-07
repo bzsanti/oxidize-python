@@ -42,6 +42,7 @@ mod signature_errors;
 mod table;
 mod text;
 mod text_extraction;
+mod token_counter;
 mod tier8;
 mod streaming_options;
 mod types;
@@ -79,6 +80,7 @@ fn _oxidize_pdf(m: &Bound<'_, PyModule>) -> PyResult<()> {
     security::register(m)?;
     image::register(m)?;
     jbig2::register(m)?;
+    token_counter::register(m)?;
     table::register(m)?;
     list::register(m)?;
     annotations::register(m)?;

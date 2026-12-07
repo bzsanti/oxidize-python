@@ -1307,3 +1307,7 @@ __all__ += [
     "Jbig2InvalidDataError", "Jbig2ResourceLimitError", "Jbig2AllocationError",
     "Jbig2UnsupportedExtensionError",
 ]
+
+# Built-in word proxy and cl100k_base counters from core 5.7.0.
+from oxidize_pdf._oxidize_pdf import TokenCountResult, count_tokens, token_counter_available
+__all__ += ["TokenCountResult", "count_tokens", "token_counter_available"]

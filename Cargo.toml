@@ -24,5 +24,6 @@ chrono = "0.4"
 # own SPI surface behind this feature means an upstream break degrades to
 # `oxidize_pdf.experimental` being absent (build with --no-default-features
 # plus the others) instead of the whole bridge failing to compile.
-default = ["unstable-spi"]
+default = ["unstable-spi", "tiktoken"]
 unstable-spi = ["oxidize-pdf/unstable-spi"]
+tiktoken = ["oxidize-pdf/tiktoken"]
