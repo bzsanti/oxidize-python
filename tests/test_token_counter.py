@@ -7,7 +7,9 @@ import oxidize_pdf as pdf
 
 from test_rag_reader_parity import reader
 
-ORACLE = json.loads((Path(__file__).parent / "fixtures/token-counter-oracle.json").read_text())
+ORACLE = json.loads(
+    (Path(__file__).parent / "fixtures/token-counter-oracle.json").read_text(encoding="utf-8")
+)
 
 
 def test_counter_oracle():
