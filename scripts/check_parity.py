@@ -123,56 +123,40 @@ def check_contract(exports: set[str]) -> list[str]:
                       if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)} if record else set()
             if fields != set(required):
                 errors.append(f"Typed event fields changed: {name}")
-    signature = contract.get("signature_errors")
-    if signature:
-        tree = ast.parse((REPO_ROOT / signature["module"]).read_text(encoding="utf-8"))
+    error_contracts = (
+        ("signature_errors", "Signature", (("SignatureErrorCode", "codes"),),
+         ("SignatureErrorDetails", "PdfSignatureError", "SignatureErrorCode")),
+        ("jbig2_errors", "JBIG2", (("Jbig2ErrorCode", "codes"),
+                                    ("Jbig2LimitKind", "limit_kinds")),
+         ("Jbig2ErrorDetails", "Jbig2DecodeError", "Jbig2ErrorCode")),
+    )
+    for key, label, literals, (details_name, error_name, code_name) in error_contracts:
+        schema = contract.get(key)
+        if not schema:
+            continue
+        tree = ast.parse((REPO_ROOT / schema["module"]).read_text(encoding="utf-8"))
         classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
-        for name, bases in signature["classes"].items():
+        for name, bases in schema["classes"].items():
             node = classes.get(name)
             if name not in exports or node is None or [ast.unparse(b) for b in node.bases] != bases:
-                errors.append(f"Signature error inheritance/export changed: {name}")
+                errors.append(f"{label} error inheritance/export changed: {name}")
         definitions = {n.targets[0].id: n.value for n in tree.body
                        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
-        codes = definitions.get("SignatureErrorCode")
-        actual_codes = set()
-        if isinstance(codes, ast.Subscript) and ast.unparse(codes.value) == "Literal":
-            values = codes.slice.elts if isinstance(codes.slice, ast.Tuple) else [codes.slice]
-            actual_codes = {n.value for n in values if isinstance(n, ast.Constant)}
-        if actual_codes != set(signature["codes"]):
-            errors.append("Signature error codes changed")
-        for name, expected in (("SignatureErrorDetails", signature["fields"]),
-                               ("PdfSignatureError", {"code": "SignatureErrorCode", "details": "SignatureErrorDetails"})):
-            node = classes.get(name)
-            actual = {n.target.id: ast.unparse(n.annotation) for n in node.body
-                      if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)} if node else {}
-            if actual != expected:
-                errors.append(f"Signature error fields/types changed: {name}")
-    jbig2 = contract.get("jbig2_errors")
-    if jbig2:
-        tree = ast.parse((REPO_ROOT / jbig2["module"]).read_text(encoding="utf-8"))
-        classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
-        for name, bases in jbig2["classes"].items():
-            node = classes.get(name)
-            if name not in exports or node is None or [ast.unparse(b) for b in node.bases] != bases:
-                errors.append(f"JBIG2 error inheritance/export changed: {name}")
-        definitions = {n.targets[0].id: n.value for n in tree.body
-                       if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)}
-        for literal_name, expected in (("Jbig2ErrorCode", jbig2["codes"]),
-                                       ("Jbig2LimitKind", jbig2["limit_kinds"])):
+        for literal_name, schema_key in literals:
             literal = definitions.get(literal_name)
             actual = set()
             if isinstance(literal, ast.Subscript) and ast.unparse(literal.value) == "Literal":
                 values = literal.slice.elts if isinstance(literal.slice, ast.Tuple) else [literal.slice]
                 actual = {n.value for n in values if isinstance(n, ast.Constant)}
-            if actual != set(expected):
-                errors.append(f"JBIG2 error codes changed: {literal_name}")
-        for name, expected in (("Jbig2ErrorDetails", jbig2["fields"]),
-                               ("Jbig2DecodeError", {"code": "Jbig2ErrorCode", "details": "Jbig2ErrorDetails"})):
+            if actual != set(schema[schema_key]):
+                errors.append(f"{label} error codes changed: {literal_name}")
+        for name, expected in ((details_name, schema["fields"]),
+                               (error_name, {"code": code_name, "details": details_name})):
             node = classes.get(name)
             actual = {n.target.id: ast.unparse(n.annotation) for n in node.body
                       if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)} if node else {}
             if actual != expected:
-                errors.append(f"JBIG2 error fields/types changed: {name}")
+                errors.append(f"{label} error fields/types changed: {name}")
     return errors
 
 

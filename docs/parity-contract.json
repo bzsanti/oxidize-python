@@ -968,7 +968,8 @@
       "max_work",
       "max_segments",
       "max_references",
-      "max_pages"
+      "max_pages",
+      "max_python_result_bytes"
     ],
     "decode_jbig2_file": [
       "data",
@@ -1506,7 +1507,8 @@
       "max_work",
       "max_segments",
       "max_references",
-      "max_pages"
+      "max_pages",
+      "max_python_result_bytes"
     ],
     "Jbig2PaletteColor": [
       "color_space",
@@ -1796,7 +1798,11 @@
       "test_palette_sample_precision_and_coverage",
       "test_missing_palette_reference_rejects_input",
       "test_necessary_extension_keeps_original_code",
-      "test_reference_count_budget_is_cumulative_and_typed"
+      "test_reference_count_budget_is_cumulative_and_typed",
+      "test_python_result_budget_precedes_materialization",
+      "test_python_result_budget_catches_list_amplification",
+      "test_python_result_lists_remain_independent_snapshots",
+      "test_palette_materialization_boundary_and_inline_samples"
     ]
   },
   "typed_dicts": {

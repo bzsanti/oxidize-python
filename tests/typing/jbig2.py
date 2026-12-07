@@ -3,7 +3,8 @@ from oxidize_pdf import (
     Jbig2DecodeError, decode_jbig2_embedded, decode_jbig2_file,
 )
 
-limits = Jbig2DecodeLimits(max_output_bytes=4096, max_work=8192)
+limits = Jbig2DecodeLimits(max_output_bytes=4096, max_work=8192, max_python_result_bytes=8192)
+python_budget: int = limits.max_python_result_bytes
 result: Jbig2Document = decode_jbig2_file(b"", limits)
 embedded: Jbig2Document = decode_jbig2_embedded(b"", b"", limits)
 page: Jbig2Page = result.pages[0]

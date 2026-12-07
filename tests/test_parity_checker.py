@@ -6,7 +6,27 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-@pytest.mark.parametrize('kind', ['option', 'result', 'test', 'export', 'core', 'event-field', 'error-code', 'error-field', 'jbig2-option', 'jbig2-result', 'jbig2-test', 'jbig2-export', 'jbig2-code', 'jbig2-limit', 'jbig2-error-field'])
+EXPORT_MUTATIONS = {
+    'export': 'plan_merge_existing_pdfs',
+    'jbig2-export': 'decode_jbig2_file',
+}
+SOURCE_MUTATIONS = {
+    'core': ('Cargo.toml', '=5.7.0', '=0.0.0'),
+    'error-code': ('python/oxidize_pdf/signature_errors.py', "'unsupported_algorithm'", "'removed_algorithm'"),
+    'error-field': ('python/oxidize_pdf/signature_errors.py', 'offset: int', 'offset: str'),
+    'event-field': ('python/oxidize_pdf/parse_events.py', '    data: bytes', '    lost_data: bytes'),
+    'option': ('python/oxidize_pdf/_oxidize_pdf.pyi', 'page_labels_first_input_wins: bool = False', 'removed_option: bool = False'),
+    'result': ('python/oxidize_pdf/_oxidize_pdf.pyi', 'def unreachable_objects(self)', 'def missing_objects(self)'),
+    'jbig2-option': ('python/oxidize_pdf/_oxidize_pdf.pyi', 'max_references: int | None = None', 'removed_references: int | None = None'),
+    'jbig2-result': ('python/oxidize_pdf/_oxidize_pdf.pyi', 'def coverage(self)', 'def missing_coverage(self)'),
+    'jbig2-test': ('tests/test_jbig2_parity.py', 'def test_standalone_pages_are_owned_ordered_and_bilevel(', 'def removed_standalone_pages('),
+    'jbig2-code': ('python/oxidize_pdf/jbig2_errors.py', '"unknown_necessary_extension"', '"removed_extension"'),
+    'jbig2-limit': ('python/oxidize_pdf/jbig2_errors.py', '"references"', '"removed_references"'),
+    'jbig2-error-field': ('python/oxidize_pdf/jbig2_errors.py', '    extension: int', '    extension: str'),
+    'test': ('tests/test_existing_document.py', 'def test_extract_preserves_prefix_and_full_plan(', 'def removed_behavior('),
+}
+
+@pytest.mark.parametrize('kind', [*SOURCE_MUTATIONS, *EXPORT_MUTATIONS])
 def test_parity_checker_rejects_contract_regressions(tmp_path, kind):
     spec = importlib.util.spec_from_file_location('parity_checker', ROOT / 'scripts/check_parity.py')
     checker = importlib.util.module_from_spec(spec)
@@ -18,26 +38,12 @@ def test_parity_checker_rejects_contract_regressions(tmp_path, kind):
     checker.REPO_ROOT = tmp_path
     exports = checker.parse_init_exports((ROOT / 'python/oxidize_pdf/__init__.py').read_text(encoding="utf-8"))
     assert checker.check_contract(exports) == []
-    if kind in ('export', 'jbig2-export'):
-        exports.remove('decode_jbig2_file' if kind == 'jbig2-export' else 'plan_merge_existing_pdfs')
+    if kind in EXPORT_MUTATIONS:
+        exports.remove(EXPORT_MUTATIONS[kind])
     else:
-        path = tmp_path / ('python/oxidize_pdf/signature_errors.py' if kind in ('error-code', 'error-field') else 'python/oxidize_pdf/jbig2_errors.py' if kind in ('jbig2-code', 'jbig2-limit', 'jbig2-error-field') else 'python/oxidize_pdf/parse_events.py' if kind == 'event-field' else 'Cargo.toml' if kind == 'core' else 'tests/test_jbig2_parity.py' if kind == 'jbig2-test' else 'tests/test_existing_document.py' if kind == 'test' else 'python/oxidize_pdf/_oxidize_pdf.pyi')
+        relative, before, after = SOURCE_MUTATIONS[kind]
+        path = tmp_path / relative
         source = path.read_text(encoding="utf-8")
-        before, after = {
-            'core': ('=5.7.0', '=0.0.0'),
-            'error-code': ("'unsupported_algorithm'", "'removed_algorithm'"),
-            'error-field': ('offset: int', 'offset: str'),
-            'event-field': ('    data: bytes', '    lost_data: bytes'),
-            'option': ('page_labels_first_input_wins: bool = False', 'removed_option: bool = False'),
-            'result': ('def unreachable_objects(self)', 'def missing_objects(self)'),
-            'jbig2-option': ('max_references: int | None = None', 'removed_references: int | None = None'),
-            'jbig2-result': ('def coverage(self)', 'def missing_coverage(self)'),
-            'jbig2-test': ('def test_standalone_pages_are_owned_ordered_and_bilevel(', 'def removed_standalone_pages('),
-            'jbig2-code': ('"unknown_necessary_extension"', '"removed_extension"'),
-            'jbig2-limit': ('"references"', '"removed_references"'),
-            'jbig2-error-field': ('    extension: int', '    extension: str'),
-            'test': ('def test_extract_preserves_prefix_and_full_plan(', 'def removed_behavior('),
-        }[kind]
         assert before in source
         path.write_text(source.replace(before, after, 1), encoding="utf-8")
     assert checker.check_contract(exports), kind
