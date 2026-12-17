@@ -1,4 +1,4 @@
-"""Semantic chunking through the core 5.7.0 pipeline."""
+"""Semantic chunking through the core 5.8.0 pipeline."""
 import pytest
 import oxidize_pdf as pdf
 
