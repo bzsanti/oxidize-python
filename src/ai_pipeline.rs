@@ -12,7 +12,7 @@ use oxidize_pdf::ai::{
 use oxidize_pdf::pipeline::{
     ContentTypeFlags, ContextFormat, ContextMode, DocumentSource, Element, ElementBBox,
     ExtractionProfile, HybridChunkConfig, MergePolicy, PageRegion, PartitionConfig, RagChunk,
-    ReadingOrderStrategy, RichCell, SemanticChunkConfig, TableStructure,
+    ReadingOrderStrategy, RichCell, SemanticChunk, SemanticChunkConfig, TableStructure,
 };
 
 use crate::errors::to_py_err;
@@ -760,6 +760,17 @@ impl PySemanticChunkConfig {
         self.inner.overlap_tokens
     }
 
+    #[getter]
+    fn respect_element_boundaries(&self) -> bool {
+        self.inner.respect_element_boundaries
+    }
+
+    fn with_respect_element_boundaries(&self, respect: bool) -> Self {
+        let mut inner = self.inner.clone();
+        inner.respect_element_boundaries = respect;
+        Self { inner }
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "SemanticChunkConfig(max_tokens={}, overlap_tokens={})",
@@ -951,6 +962,36 @@ impl PyElement {
             self.inner.type_name(),
             self.inner.page(),
         )
+    }
+}
+
+/// A semantic chunk preserving its typed source elements.
+#[pyclass(name = "SemanticChunk", frozen)]
+pub struct PySemanticChunk {
+    pub inner: SemanticChunk,
+    pub chunk_index: usize,
+}
+
+#[pymethods]
+impl PySemanticChunk {
+    #[getter]
+    fn chunk_index(&self) -> usize { self.chunk_index }
+
+    #[getter]
+    fn text(&self) -> String { self.inner.text() }
+
+    #[getter]
+    fn page_numbers(&self) -> Vec<u32> { self.inner.page_numbers() }
+
+    #[getter]
+    fn token_estimate(&self) -> usize { self.inner.token_estimate() }
+
+    #[getter]
+    fn is_oversized(&self) -> bool { self.inner.is_oversized() }
+
+    #[getter]
+    fn elements(&self) -> Vec<PyElement> {
+        self.inner.elements().iter().cloned().map(|inner| PyElement { inner }).collect()
     }
 }
 
@@ -1397,6 +1438,7 @@ pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyContextMode>()?;
     m.add_class::<PyHybridChunkConfig>()?;
     m.add_class::<PySemanticChunkConfig>()?;
+    m.add_class::<PySemanticChunk>()?;
     m.add_class::<PyRichCell>()?;
     m.add_class::<PyTableStructure>()?;
     m.add_class::<PyElement>()?;

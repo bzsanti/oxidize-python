@@ -991,6 +991,16 @@
       "self",
       "config",
       "kind"
+    ],
+    "PdfReader.semantic_chunks": [
+      "self",
+      "config",
+      "partition_config",
+      "kind"
+    ],
+    "SemanticChunkConfig.with_respect_element_boundaries": [
+      "self",
+      "respect"
     ]
   },
   "properties": {
@@ -1547,6 +1557,19 @@
       "kind",
       "counter_name",
       "is_exact"
+    ],
+    "SemanticChunkConfig": [
+      "max_tokens",
+      "overlap_tokens",
+      "respect_element_boundaries"
+    ],
+    "SemanticChunk": [
+      "chunk_index",
+      "text",
+      "page_numbers",
+      "token_estimate",
+      "is_oversized",
+      "elements"
     ]
   },
   "required_tests": [
@@ -1827,6 +1850,12 @@
       "test_word_proxy_and_metadata",
       "test_invalid_kind_and_input_budget",
       "test_reader_uses_selected_counter"
+    ],
+    "tests/test_semantic_chunks.py": [
+      "test_default_semantic_chunks_preserve_typed_elements",
+      "test_counter_changes_budget_and_estimate",
+      "test_config_and_partition_policy_reach_core",
+      "test_invalid_config_and_counter_rejected"
     ]
   },
   "typed_dicts": {
