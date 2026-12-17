@@ -246,7 +246,7 @@ inventory; it is presence evidence, not a full behavioral audit.
 | ID | Capability | Python | .NET | Action for parity / limitation |
 | --- | --- | --- | --- | --- |
 | MCP-001 | MCP server (Anthropic protocol) | API FastMCP server: 12 tools, 5 static resources + session template, 5 prompts | Absent — no MCP server in this snapshot | Python: see MCP catalog/interop CI. These are selected tools, not full Rust API exposure; no .NET server implementation is authorized here. |
-| MCP-002 | Official MCP registry submission | Unreviewed — live registry not queried | N/A — no server in snapshot | Registry owners: verify current publication separately. No registry update is requested by this document correction. |
+| MCP-002 | Official MCP registry submission | Verified 2026-12-10 against the live registry: `0.25.0` is the entry flagged `isLatest` among 18 published versions and its record resolves `oxidize-pdf[mcp]==0.25.0` (Rust core 5.7.0). Before that publication the tracked manifest lagged at `0.20.0`, because 0.21.0 and 0.23.0 were published without the commit-back step the manifest README requires, so registry installs received Rust core 5.5.6 | N/A — no server in snapshot | Registry publication is separate from bridge parity and is not a #710 acceptance criterion. Resynchronization and a scheduled manifest/registry/PyPI consistency check are in [oxidize-pdf-integrations#21](https://github.com/bzsanti/oxidize-pdf-integrations/pull/21). Measured server surface against the published record matches MCP-001: 12 tools, 5 resources, 5 prompts, 21,909-character `tools/list` |
 
 ## QA capabilities
 
