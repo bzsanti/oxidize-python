@@ -398,6 +398,7 @@ from oxidize_pdf._oxidize_pdf import (
     ContextMode,
     HybridChunkConfig,
     SemanticChunkConfig,
+    SemanticChunk,
     Element,
     # Upstream 4.0.0 — rich table structure (#375)
     RichCell,
@@ -927,6 +928,7 @@ __all__ = [
     "ContextMode",
     "HybridChunkConfig",
     "SemanticChunkConfig",
+    "SemanticChunk",
     "RichCell",
     "TableStructure",
     "Element",
