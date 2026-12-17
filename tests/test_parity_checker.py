@@ -6,13 +6,22 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def _current_core_pin() -> str:
+    """Read the live exact pin so the negative control survives repins."""
+    import re
+    cargo = (ROOT / 'Cargo.toml').read_text(encoding='utf-8')
+    match = re.search(r'^oxidize-pdf\s*=\s*\{\s*version\s*=\s*"=(\d+\.\d+\.\d+)"', cargo, re.MULTILINE)
+    return match.group(1)
+
+CORE_PIN = _current_core_pin()
+
 EXPORT_MUTATIONS = {
     'export': 'plan_merge_existing_pdfs',
     'jbig2-export': 'decode_jbig2_file',
     'token-counter-export': 'count_tokens',
 }
 SOURCE_MUTATIONS = {
-    'core': ('Cargo.toml', '=5.7.0', '=0.0.0'),
+    'core': ('Cargo.toml', f'version = "={CORE_PIN}"', 'version = "=0.0.0"'),
     'error-code': ('python/oxidize_pdf/signature_errors.py', "'unsupported_algorithm'", "'removed_algorithm'"),
     'error-field': ('python/oxidize_pdf/signature_errors.py', 'offset: int', 'offset: str'),
     'event-field': ('python/oxidize_pdf/parse_events.py', '    data: bytes', '    lost_data: bytes'),
