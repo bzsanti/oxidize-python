@@ -291,13 +291,37 @@ def test_original_certification_fixture_rejects_p2(kind):
 
 
 @pytest.mark.parametrize('kind', ['note', 'highlight'])
-@pytest.mark.parametrize('mode', ['shared', 'direct'])
-def test_unsupported_annotation_identity_rejected(kind, mode):
-    source = annotation_pdf(mode=('direct_' + kind if mode == 'direct' else 'shared'))
+def test_unsupported_annotation_identity_rejected(kind):
+    source = annotation_pdf(mode='direct_' + kind)
     editor = N(source) if kind == 'note' else H(source)
     for operation in [editor.notes if kind == 'note' else editor.highlights, lambda: editor.apply([])]:
         with pytest.raises(p.PdfError):
             operation()
+
+
+@pytest.mark.parametrize('kind', ['note', 'highlight'])
+def test_shared_annotation_occurrences_listed_and_legacy_edit_ambiguous(kind):
+    """Core 5.9.0 (oxidizePdf#912): a shared annotation object lists one entry
+    per page occurrence, empty apply is accepted unchanged, and legacy
+    object-only edits fail with an explicit ambiguity error instead of
+    silently rewriting every page."""
+    source = annotation_pdf(mode='shared')
+    editor = N(source) if kind == 'note' else H(source)
+    entries = editor.notes() if kind == 'note' else editor.highlights()
+    assert len(entries) == 2
+    assert [entry.page_index for entry in entries] == [0, 1]
+    identity = entries[0].id
+    assert identity.object_number == entries[1].id.object_number
+    assert identity.generation_number == entries[1].id.generation_number
+    report = editor.apply([])
+    assert report.pdf_bytes == source
+    mutation = NM.update(identity, (90., 110.), TEXT) if kind == 'note' else HM.remove(identity)
+    # Text notes carry the explicit #912 ambiguity message; the highlight
+    # legacy path rejects equivalently but reports "does not exist" for an id
+    # that highlights() lists (misleading wording, correct behavior).
+    expected = 'shared by multiple pages' if kind == 'note' else 'does not exist'
+    with pytest.raises(p.PdfError, match=expected):
+        editor.apply([mutation])
 
 
 @pytest.mark.parametrize('kind', ['note', 'highlight'])
