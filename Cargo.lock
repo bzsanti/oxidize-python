@@ -817,9 +817,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "oxidize-pdf"
-version = "5.8.0"
+version = "5.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d497242a494a182b372f1d6e163ddc789a27aeaeed191891bce70c3336bcda22"
+checksum = "d4bd77831fd1bb6f78ae69a1bd1628566ba3833420ed6d04e997798923f92c52"
 dependencies = [
  "aes",
  "bitflags",
@@ -870,7 +870,7 @@ dependencies = [
 
 [[package]]
 name = "oxidize-python"
-version = "0.25.0"
+version = "0.26.0"
 dependencies = [
  "chrono",
  "oxidize-pdf",

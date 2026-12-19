@@ -4,7 +4,7 @@
 
 [Documentation](https://oxidize-pdf-for-python.docs7.io) · [Context7](https://context7.com/llmstxt/oxidize-pdf-for-python_docs7_io_llms_txt) · [Documentation publishing and indexing](docs/CONTEXT7.md)
 
-> Version 0.25.0 pins Rust core **5.7.0**. See [compatibility and validation](docs/UPSTREAM-5.7.0.md).
+> Source for 0.26.0 pins Rust core **5.9.0**. See [compatibility and validation](docs/UPSTREAM-5.9.0.md).
 
 <!-- mcp-name: io.github.bzsanti/oxidize-pdf-mcp -->
 
@@ -32,10 +32,10 @@ pip install "oxidize-pdf[mcp]"     # + MCP server for AI agents
 **Platforms:** Linux (x86_64, aarch64) | macOS (x86_64, Apple Silicon) | Windows (x86_64)
 **Requires:** Python 3.10+
 
-Version 0.25.0 pins Rust core **5.7.0**, using the MIT-licensed `oxidize-webpki`
+The published 0.25.0 release pins Rust core **5.7.0**. The next 0.26.0 source pins **5.9.0**, using the MIT-licensed `oxidize-webpki`
 RustCrypto provider for certificate verification. See the
 [dependency policy](docs/NO-NATIVE-CRYPTO.md) for supported builds and limits.
-[0.24.0 release notes](RELEASE-NOTES-v0.24.0.md) describe the extraction controls and spacing default.
+[0.26.0 release notes](RELEASE-NOTES-v0.26.0.md) describe semantic chunking, token counters and bounded JBIG2 decode.
 New APIs include explicit text recovery, non-breaking-space normalization,
 build identification controls and incremental signature slots. See the
 [API guide and validation](docs/UPSTREAM-5.4.1.md).
