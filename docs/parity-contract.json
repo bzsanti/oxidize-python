@@ -1,5 +1,5 @@
 {
-  "core": "5.7.0",
+  "core": "5.8.0",
   "scope": "existing-document preservation, page mutations and external CMS signing; remaining Rust API pending audit; composed extraction policies; incremental free-text editing; incremental Ink editing; configurable partitioning, element graphs, custom token counting and document export; real page iteration with explicit parser lifetime; lossless incremental event bridge (upstream parser limitations remain); all BatchOptions fields with observable executor limitations; structured SignatureError exceptions; bounded existing-document outline reading; parser and recovery configuration with explicit upstream consumption limits; bounded semantic comparison with physical revision attribution (core object-stream layout limitation documented); validated packed image pixel constructors and owned image/alpha inspection; affine transform matrices and coordinate conversions (Page stores the system without automatic content transformation); mutable RenderContext with independent stored matrix and live coordinate conversions; Page unrotated content bounds and effective rotated dimensions; clipping path construction, owned command inspection and winding rules (intersection/text clipping/region stack excluded); line dash factories, owned parameters and core serialization; all 16 blend modes and their PDF names; effective streaming and lazy-document options with requested/effective/unsupported configurations and adapter-scoped cache budgets; Color conversions and space inspection; incremental tagged structure editor with preparation and sequential mutations; incremental TextNote and Highlight editors with typed identities, geometry, RGB/opacity and native DocMDP policy",
   "callables": {
     "ExistingDocumentPolicy.preserve_base": [
@@ -960,6 +960,47 @@
     "IncrementalHighlightEditor.apply": [
       "self",
       "mutations"
+    ],
+    "Jbig2DecodeLimits": [
+      "max_input_bytes",
+      "max_allocation_bytes",
+      "max_output_bytes",
+      "max_work",
+      "max_segments",
+      "max_references",
+      "max_pages",
+      "max_python_result_bytes"
+    ],
+    "decode_jbig2_file": [
+      "data",
+      "limits"
+    ],
+    "decode_jbig2_embedded": [
+      "data",
+      "globals",
+      "limits"
+    ],
+    "count_tokens": [
+      "text",
+      "kind"
+    ],
+    "token_counter_available": [
+      "kind"
+    ],
+    "PdfReader.rag_chunks_with_builtin_counter": [
+      "self",
+      "config",
+      "kind"
+    ],
+    "PdfReader.semantic_chunks": [
+      "self",
+      "config",
+      "partition_config",
+      "kind"
+    ],
+    "SemanticChunkConfig.with_respect_element_boundaries": [
+      "self",
+      "respect"
     ]
   },
   "properties": {
@@ -1480,6 +1521,55 @@
     "HighlightUpdate": [
       "pdf_bytes",
       "highlights"
+    ],
+    "Jbig2DecodeLimits": [
+      "max_input_bytes",
+      "max_allocation_bytes",
+      "max_output_bytes",
+      "max_work",
+      "max_segments",
+      "max_references",
+      "max_pages",
+      "max_python_result_bytes"
+    ],
+    "Jbig2PaletteColor": [
+      "color_space",
+      "sample_bits",
+      "samples"
+    ],
+    "Jbig2Page": [
+      "number",
+      "width",
+      "height",
+      "x_resolution",
+      "y_resolution",
+      "pixels_kind",
+      "bilevel_data",
+      "palette",
+      "indices",
+      "coverage"
+    ],
+    "Jbig2Document": [
+      "pages"
+    ],
+    "TokenCountResult": [
+      "count",
+      "kind",
+      "counter_name",
+      "is_exact"
+    ],
+    "SemanticChunkConfig": [
+      "max_tokens",
+      "overlap_tokens",
+      "respect_element_boundaries"
+    ],
+    "SemanticChunk": [
+      "chunk_index",
+      "text",
+      "page_numbers",
+      "token_estimate",
+      "is_oversized",
+      "elements"
     ]
   },
   "required_tests": [
@@ -1739,6 +1829,33 @@
       "test_unsupported_annotation_identity_rejected",
       "test_encrypted_and_malformed_input_rejected",
       "test_external_objects_unicode_metadata_and_content_preserved"
+    ],
+    "tests/test_jbig2_parity.py": [
+      "test_standalone_pages_are_owned_ordered_and_bilevel",
+      "test_embedded_color_preserves_transparency_and_native_indices",
+      "test_cumulative_limits_preserve_error_fields",
+      "test_invalid_file_header_is_typed_and_does_not_fall_back",
+      "test_budget_rejects_negative_or_out_of_range_python_values",
+      "test_palette_sample_precision_and_coverage",
+      "test_missing_palette_reference_rejects_input",
+      "test_necessary_extension_keeps_original_code",
+      "test_reference_count_budget_is_cumulative_and_typed",
+      "test_python_result_budget_precedes_materialization",
+      "test_python_result_budget_catches_list_amplification",
+      "test_python_result_lists_remain_independent_snapshots",
+      "test_palette_materialization_boundary_and_inline_samples"
+    ],
+    "tests/test_token_counter.py": [
+      "test_counter_oracle",
+      "test_word_proxy_and_metadata",
+      "test_invalid_kind_and_input_budget",
+      "test_reader_uses_selected_counter"
+    ],
+    "tests/test_semantic_chunks.py": [
+      "test_default_semantic_chunks_preserve_typed_elements",
+      "test_counter_changes_budget_and_estimate",
+      "test_config_and_partition_policy_reach_core",
+      "test_invalid_config_and_counter_rejected"
     ]
   },
   "typed_dicts": {
@@ -1861,6 +1978,51 @@
       "offset": "int",
       "length": "int",
       "document_size": "int"
+    }
+  },
+  "jbig2_errors": {
+    "module": "python/oxidize_pdf/jbig2_errors.py",
+    "classes": {
+      "Jbig2DecodeError": [
+        "PdfError"
+      ],
+      "Jbig2InvalidDataError": [
+        "Jbig2DecodeError",
+        "ValueError"
+      ],
+      "Jbig2ResourceLimitError": [
+        "Jbig2DecodeError",
+        "ValueError"
+      ],
+      "Jbig2AllocationError": [
+        "Jbig2DecodeError",
+        "MemoryError"
+      ],
+      "Jbig2UnsupportedExtensionError": [
+        "Jbig2DecodeError",
+        "ValueError"
+      ]
+    },
+    "codes": [
+      "invalid_data",
+      "resource_limit",
+      "allocation_failed",
+      "unknown_necessary_extension"
+    ],
+    "limit_kinds": [
+      "input",
+      "allocation",
+      "output",
+      "work",
+      "segments",
+      "references",
+      "pages"
+    ],
+    "fields": {
+      "detail": "str",
+      "resource": "Jbig2LimitKind",
+      "limit": "int",
+      "extension": "int"
     }
   }
 }

@@ -3,9 +3,11 @@ use std::io::Cursor;
 use std::sync::Arc;
 
 use pyo3::prelude::*;
+use pyo3::exceptions::PyValueError;
 use pyo3::types::PyBytes;
 
 use oxidize_pdf::ai::DocumentChunker;
+use oxidize_pdf::pipeline::SemanticChunker;
 use oxidize_pdf::fonts::{
     DecodedGlyph, EmbeddedFontFormat, FontSubtype, ResolvedFontResource, Type3Font, Type3Glyph,
     WritingMode,
@@ -13,11 +15,12 @@ use oxidize_pdf::fonts::{
 
 use crate::ai_pipeline::{
     PyDocumentChunk, PyDocumentSource, PyElement, PyExtractionProfile, PyHybridChunkConfig,
-    PyPartitionConfig, PyRagChunk,
+    PyPartitionConfig, PyRagChunk, PySemanticChunk, PySemanticChunkConfig,
 };
 use crate::content_parser::PyContentOperation;
 use crate::errors;
 use crate::rag_analysis::{CallbackCounter, PyElementGraph};
+use crate::token_counter::BuiltinCounter;
 #[cfg(feature = "unstable-spi")]
 use crate::experimental_spi::PyAnalysisPipeline;
 use crate::text_extraction::{
@@ -934,6 +937,55 @@ impl PyPdfReader {
             .into_iter()
             .map(|inner| PyRagChunk { inner })
             .collect())
+    }
+
+    /// Chunk using a built-in core counter for both split budgets and estimates.
+    #[pyo3(signature=(config, kind="word_proxy"))]
+    fn rag_chunks_with_builtin_counter(
+        &mut self,
+        py: Python<'_>,
+        config: &PyHybridChunkConfig,
+        kind: &str,
+    ) -> PyResult<Vec<PyRagChunk>> {
+        let counter = BuiltinCounter::parse(kind)?.resolve()?;
+        self.ensure_document()?;
+        let config = config.inner.clone();
+        let chunks = py
+            .detach(|| with_document_mut!(self, doc => doc.rag_chunks_with_counter(config, counter)))
+            .map_err(parse_err_to_py)?;
+        Ok(chunks
+            .into_iter()
+            .map(|inner| PyRagChunk { inner })
+            .collect())
+    }
+
+    /// Partition and chunk while preserving semantic element boundaries.
+    #[pyo3(signature=(config=None, partition_config=None, kind="word_proxy"))]
+    fn semantic_chunks(
+        &mut self,
+        py: Python<'_>,
+        config: Option<&PySemanticChunkConfig>,
+        partition_config: Option<&PyPartitionConfig>,
+        kind: &str,
+    ) -> PyResult<Vec<PySemanticChunk>> {
+        let counter = BuiltinCounter::parse(kind)?.resolve()?;
+        let config = config.map(|v| v.inner.clone()).unwrap_or_default();
+        if config.max_tokens == 0 || config.overlap_tokens >= config.max_tokens {
+            return Err(PyValueError::new_err(
+                "semantic chunk overlap_tokens must be less than positive max_tokens",
+            ));
+        }
+        let partition_config = partition_config.map(|v| v.inner.clone()).unwrap_or_default();
+        self.ensure_document()?;
+        let elements = py
+            .detach(|| with_document_mut!(self, doc => doc.partition_with(partition_config)))
+            .map_err(parse_err_to_py)?;
+        let chunks = py.detach(|| {
+            SemanticChunker::new(config).with_token_counter(counter).chunk(&elements)
+        });
+        Ok(chunks.into_iter().enumerate().map(|(chunk_index, inner)| {
+            PySemanticChunk { inner, chunk_index }
+        }).collect())
     }
 
     /// Structured document JSON, distinct from EntityMap's entity JSON.

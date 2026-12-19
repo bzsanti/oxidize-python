@@ -1,3 +1,22 @@
+# Current parity baseline — core 5.7.0, Python 0.25.0
+
+The current published binding pins core 5.7.0. See the [current source-backed inventory](PARITY_SPEC.md) for capability status and blockers. The checkpoints below are historical and do not establish current completeness.
+
+## #710 second Python increment: built-in token counters
+
+Source changes on this branch expose `word_proxy` and `cl100k_base` through `count_tokens` and `PdfReader.rag_chunks_with_builtin_counter`. The selected core counter controls both split budgets and chunk estimates. The shared ordinary-text oracle, feature-disabled build and [API contract](TOKEN_COUNTING.md) cover this increment; full parity and package publication remain pending.
+
+## #710 first Python increment: bounded JBIG2 decoder
+
+| Requirement / source | Current evidence | Remaining gate |
+| --- | --- | --- |
+| Standalone and embedded decode, page order, native pixels | PR #326 integrated into develop; independent byte-level fixtures and platform CI passed | Package publication separate |
+| Seven cumulative core budgets and typed native errors | Exact fields, negative/overflow controls and parity-gate mutation cases passed | QR follow-up verifies Python result guard |
+| Colour precision and ownership | 8/16/32-bit palette and transparency verified; QR follow-up adds `srgb`/`adobe_rgb` and bounded snapshots | QR follow-up CI |
+| Public typing and limits | Strict mypy consumer and [API contract](JBIG2_DECODING.md) passed | QR follow-up CI |
+
+This increment does not close #244 or core #710. .NET exposure and other public core capabilities remain pending. The checked decoder retains its documented unsupported JBIG2 cases and uses no C/C++ generator in this bridge.
+
 # Current core adoption — 5.5.5, 2026-10-30
 
 The exact registry pin is =5.5.5, tracked in #303. This update preserves the existing API surface and feature selection; it does not establish full upstream parity.
