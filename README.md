@@ -4,7 +4,7 @@
 
 [Documentation](https://oxidize-pdf-for-python.docs7.io) · [Context7](https://context7.com/llmstxt/oxidize-pdf-for-python_docs7_io_llms_txt) · [Documentation publishing and indexing](docs/CONTEXT7.md)
 
-> Version 0.26.0 pins Rust core **5.9.0**. See [compatibility and validation](docs/UPSTREAM-5.9.0.md).
+> Version 0.26.1 pins Rust core **5.9.0**. See [compatibility and validation](docs/UPSTREAM-5.9.0.md).
 
 <!-- mcp-name: io.github.bzsanti/oxidize-pdf-mcp -->
 
@@ -32,10 +32,10 @@ pip install "oxidize-pdf[mcp]"     # + MCP server for AI agents
 **Platforms:** Linux (x86_64, aarch64) | macOS (x86_64, Apple Silicon) | Windows (x86_64)
 **Requires:** Python 3.10+
 
-Version 0.26.0 pins Rust core **5.9.0**, using the MIT-licensed `oxidize-webpki`
+Version 0.26.1 pins Rust core **5.9.0**, using the MIT-licensed `oxidize-webpki`
 RustCrypto provider for certificate verification. See the
 [dependency policy](docs/NO-NATIVE-CRYPTO.md) for supported builds and limits.
-[0.26.0 release notes](RELEASE-NOTES-v0.26.0.md) describe semantic chunking, token counters and bounded JBIG2 decode.
+[0.26.1 release notes](RELEASE-NOTES-v0.26.1.md) cover the `oxidize-mcp` base-install startup fix; [0.26.0 release notes](RELEASE-NOTES-v0.26.0.md) describe semantic chunking, token counters and bounded JBIG2 decode.
 New APIs include explicit text recovery, non-breaking-space normalization,
 build identification controls and incremental signature slots. See the
 [API guide and validation](docs/UPSTREAM-5.4.1.md).
@@ -67,6 +67,8 @@ oxidize-mcp
 ```
 
 The built-in [Model Context Protocol](https://modelcontextprotocol.io/) server exposes **12 tools**, **5 static resources plus a session resource template**, and **5 prompts** over stdio. Install `oxidize-pdf[mcp]` to include its dependencies; the base library keeps MCP optional.
+
+Library and server are separate installs: `pip install oxidize-pdf` gives you the Python API only (the base `import oxidize_pdf` never loads FastMCP). The `oxidize-mcp` command ships with every install, but it starts only with the extra present (`pip install "oxidize-pdf[mcp]"`); without it the command exits with a hint to install the extra instead of a traceback.
 
 Version 0.20 uses FastMCP 4 and MCP Python SDK 2, with support for both modern and legacy stdio clients. See the [migration guide](docs/MCP-V2-MIGRATION.md) for versions and installation routes.
 

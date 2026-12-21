@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "oxidize-pdf"
-version = "0.26.0"
+version = "0.26.1"
 description = "Python bindings for oxidize-pdf — generate, parse, split, merge, and manipulate PDF files"
 requires-python = ">=3.10"
 readme = "README.md"
@@ -55,7 +55,7 @@ mcp = [
 #   pip install -e ".[dev,mcp]"
 
 [project.scripts]
-oxidize-mcp = "oxidize_pdf.mcp.server:run"
+oxidize-mcp = "oxidize_pdf.mcp.launcher:main"
 
 [tool.maturin]
 python-source = "python"
