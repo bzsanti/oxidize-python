@@ -55,7 +55,7 @@ mcp = [
 #   pip install -e ".[dev,mcp]"
 
 [project.scripts]
-oxidize-mcp = "oxidize_pdf.mcp.server:run"
+oxidize-mcp = "oxidize_pdf.mcp.launcher:main"
 
 [tool.maturin]
 python-source = "python"
